@@ -1,0 +1,412 @@
+/* ============================================================
+   style.css — STELLAR ARMADA 軍用HUD風スタイル
+   等幅フォント、シアン/アンバー基調、半透明の暗いパネル、細いボーダー
+   ============================================================ */
+
+:root {
+  --cyan: #4fd1ff;
+  --cyan-dim: #2a7f99;
+  --amber: #ffb347;
+  --red: #ff5a5a;
+  --enemy: #ff7a45;
+  --panel-bg: rgba(6, 14, 20, 0.72);
+  --panel-border: rgba(79, 209, 255, 0.35);
+  --font-mono: "Consolas", "Menlo", "SF Mono", "MS Gothic", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #05070a;
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  overflow: hidden;
+  user-select: none;
+}
+
+.hidden { display: none !important; }
+
+/* ============================================================ */
+/* 汎用パネル */
+/* ============================================================ */
+.hud-panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  padding: 8px 10px;
+  backdrop-filter: blur(2px);
+  box-shadow: 0 0 12px rgba(79, 209, 255, 0.08) inset;
+}
+
+.panel-heading {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--amber);
+  margin-bottom: 4px;
+  opacity: 0.9;
+}
+
+.btn-primary, .btn-secondary, .btn-icon {
+  font-family: var(--font-mono);
+  background: rgba(79, 209, 255, 0.12);
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  padding: 10px 22px;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background 0.15s, transform 0.1s;
+}
+.btn-primary { background: rgba(79, 209, 255, 0.22); font-weight: bold; }
+.btn-primary:hover, .btn-secondary:hover { background: rgba(79, 209, 255, 0.35); }
+.btn-primary:active, .btn-secondary:active { transform: scale(0.97); }
+.btn-secondary { background: rgba(120, 130, 140, 0.1); border-color: #6d7c85; color: #b9ccd4; }
+
+/* ============================================================ */
+/* タイトル / ブリーフィング / リザルト 共通「screen」 */
+/* ============================================================ */
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: radial-gradient(ellipse at center, #0b1620 0%, #030507 100%);
+  z-index: 50;
+}
+
+.title-bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(79,209,255,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79,209,255,0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 0%, transparent 75%);
+}
+
+.title-content {
+  position: relative;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.game-title {
+  font-size: 56px;
+  letter-spacing: 0.25em;
+  margin: 0;
+  color: var(--cyan);
+  text-shadow: 0 0 24px rgba(79,209,255,0.7);
+}
+
+.game-subtitle {
+  margin: 0;
+  letter-spacing: 0.3em;
+  color: var(--amber);
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.title-panel {
+  border: 1px solid var(--panel-border);
+  background: var(--panel-bg);
+  padding: 16px 24px;
+  border-radius: 4px;
+  min-width: 420px;
+}
+
+.difficulty-row, .scenario-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.diff-btn, .scenario-btn {
+  font-family: var(--font-mono);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid #38505a;
+  color: #9fd9ee;
+  padding: 6px 14px;
+  cursor: pointer;
+  border-radius: 3px;
+  font-size: 12px;
+}
+.diff-btn.selected, .scenario-btn.selected {
+  background: rgba(79,209,255,0.25);
+  border-color: var(--cyan);
+  color: #fff;
+}
+
+.overlay-panel {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  padding: 24px 30px;
+  border-radius: 6px;
+  max-width: 560px;
+  z-index: 60;
+}
+.howto-table { border-collapse: collapse; margin: 12px 0; }
+.howto-table td { padding: 4px 12px 4px 0; font-size: 13px; color: #cfeeff; border-bottom: 1px solid rgba(79,209,255,0.1); }
+.howto-table td:first-child { color: var(--amber); white-space: nowrap; }
+
+/* ブリーフィング */
+.briefing-panel {
+  width: 720px;
+  max-width: 92vw;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  padding: 24px 32px;
+}
+.briefing-desc { font-size: 13px; line-height: 1.7; color: #cfeeff; }
+.briefing-columns { display: flex; gap: 24px; margin: 10px 0; }
+.briefing-col { flex: 1; }
+.briefing-list { list-style: none; padding: 0; margin: 0; font-size: 12px; color: #a9d8ea; }
+.briefing-list li { padding: 3px 0; border-bottom: 1px dashed rgba(79,209,255,0.15); }
+.briefing-panel .btn-primary, .briefing-panel .btn-secondary { margin: 6px 8px 0 0; }
+
+/* リザルト */
+.result-panel {
+  width: 420px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  padding: 26px 32px;
+  text-align: center;
+}
+.result-grade {
+  font-size: 64px;
+  color: var(--amber);
+  text-shadow: 0 0 20px rgba(255,179,71,0.7);
+  margin: 6px 0 14px;
+}
+.result-table { width: 100%; margin-bottom: 16px; }
+.result-table td { padding: 4px 0; font-size: 13px; color: #cfeeff; }
+.result-table td:last-child { text-align: right; color: var(--cyan); }
+
+/* ============================================================ */
+/* 戦闘画面ルート */
+/* ============================================================ */
+#game-root {
+  position: fixed;
+  inset: 0;
+}
+
+#app-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-size: 12px;
+}
+#hud .hud-panel { pointer-events: auto; }
+
+/* 上部バー */
+#top-bar {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(920px, 92vw);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.fleet-gauge { flex: 1; display: flex; align-items: center; gap: 8px; }
+.fleet-gauge.enemy { flex-direction: row-reverse; }
+.gauge-label { font-size: 10px; letter-spacing: 0.1em; width: 62px; color: var(--amber); }
+.fleet-gauge.enemy .gauge-label { text-align: right; }
+.gauge-bar { flex: 1; height: 10px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: 2px; overflow: hidden; }
+.gauge-fill { height: 100%; width: 100%; transition: width 0.25s; }
+.friendly-fill { background: linear-gradient(90deg, var(--cyan-dim), var(--cyan)); }
+.enemy-fill { background: linear-gradient(90deg, var(--enemy), #ff3d3d); }
+.top-center { display: flex; gap: 10px; align-items: center; font-size: 13px; color: #dff; white-space: nowrap; }
+#time-scale-label { color: var(--amber); }
+#difficulty-label { color: #9fd9ee; font-size: 10px; border: 1px solid #38505a; padding: 1px 6px; border-radius: 3px; }
+
+/* CPパネル */
+#cp-panel { position: absolute; top: 56px; left: 10px; width: 190px; }
+.cp-segments { display: flex; gap: 3px; margin-bottom: 6px; }
+.cp-seg { flex: 1; height: 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(79,209,255,0.3); border-radius: 1px; }
+.cp-seg.filled { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
+.cp-seg.half { background: rgba(79,209,255,0.5); }
+.selection-scope { font-size: 11px; color: var(--amber); }
+
+/* レーダー */
+#radar-panel { position: absolute; top: 56px; right: 10px; padding: 6px; }
+#radar-canvas { display: block; border-radius: 50%; }
+
+/* 命令パネル */
+#order-panel {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  width: 300px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+.order-btn {
+  font-family: var(--font-mono);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(79,209,255,0.08);
+  border: 1px solid rgba(79,209,255,0.35);
+  color: #d8f4ff;
+  padding: 6px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 11px;
+  pointer-events: auto;
+}
+.order-btn .key { color: var(--amber); font-weight: bold; margin-right: 6px; }
+.order-btn .cp { color: #7fb; font-size: 10px; }
+.order-btn.disabled { opacity: 0.35; cursor: not-allowed; }
+.order-btn.active { background: rgba(79,209,255,0.35); border-color: #fff; }
+
+/* 陣形パネル */
+#formation-panel { position: absolute; bottom: 10px; right: 10px; width: 250px; }
+#formation-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 6px; }
+.formation-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(79,209,255,0.3);
+  color: #cfeeff; padding: 5px 2px; border-radius: 3px; cursor: pointer; font-size: 9px;
+}
+.formation-btn.selected { border-color: var(--cyan); background: rgba(79,209,255,0.25); }
+.formation-btn svg { width: 28px; height: 28px; }
+.formation-status { font-size: 10px; color: var(--amber); min-height: 14px; margin-bottom: 6px; }
+.formation-progress { height: 4px; background: rgba(255,179,71,0.2); border-radius: 2px; overflow: hidden; margin-top: 2px; }
+.formation-progress-fill { height: 100%; background: var(--amber); width: 0%; }
+.spacing-toggle { display: flex; gap: 4px; }
+.spacing-toggle button {
+  flex: 1; font-family: var(--font-mono); font-size: 10px; padding: 4px 0;
+  background: rgba(255,255,255,0.04); border: 1px solid #38505a; color: #9fd9ee; cursor: pointer; border-radius: 3px;
+}
+.spacing-toggle button.selected { background: rgba(79,209,255,0.3); border-color: var(--cyan); color: #fff; }
+
+/* 選択艦インフォ */
+#selected-info {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 340px;
+  font-size: 11px;
+}
+.si-name { color: var(--amber); font-size: 14px; font-weight: bold; }
+.si-type { color: #9fd9ee; margin-left: 8px; }
+.si-bar-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.si-bar-label { width: 46px; font-size: 10px; }
+.si-bar { flex: 1; height: 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: 2px; overflow: hidden; }
+.si-bar-fill.shield { background: var(--cyan); height: 100%; }
+.si-bar-fill.armor { background: var(--amber); height: 100%; }
+.si-meta { margin-top: 4px; color: #a9d8ea; font-size: 10px; }
+
+/* 戦闘ログ */
+#combat-log {
+  position: absolute;
+  top: 56px;
+  right: 240px;
+  width: 260px;
+  max-height: 46vh;
+  overflow: hidden;
+  font-size: 10px;
+  line-height: 1.5;
+  color: #a9d8ea;
+  display: flex;
+  flex-direction: column-reverse;
+}
+.log-entry { border-bottom: 1px dashed rgba(79,209,255,0.08); padding: 1px 0; opacity: 0.92; animation: logIn 0.2s ease-out; }
+.log-entry.warn { color: var(--amber); }
+.log-entry.danger { color: var(--red); }
+@keyframes logIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 0.92; transform: translateY(0); } }
+
+/* ミュートボタン */
+#btn-mute { position: absolute; top: 10px; left: 10px; z-index: 5; font-size: 10px; padding: 4px 10px; pointer-events: auto; }
+
+/* 指令線(旗艦→対象艦へのアニメーション) は3D空間側に描くため、ここでは何もしない */
+
+/* ============================================================ */
+/* 戦術ポーズ */
+/* ============================================================ */
+#pause-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(79, 209, 255, 0.05) 0px,
+    rgba(79, 209, 255, 0.05) 1px,
+    transparent 2px,
+    transparent 4px
+  );
+  background-color: rgba(20, 60, 80, 0.12);
+}
+#pause-label {
+  position: relative;
+  font-size: 28px;
+  letter-spacing: 0.4em;
+  color: var(--cyan);
+  text-shadow: 0 0 18px rgba(79,209,255,0.8);
+  border: 1px solid var(--cyan);
+  padding: 10px 26px;
+  background: rgba(4, 14, 20, 0.5);
+}
+
+/* ポーズメニュー */
+#pause-menu {
+  position: absolute;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.5);
+}
+.pause-menu-panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  padding: 24px 34px;
+  border-radius: 6px;
+  text-align: center;
+}
+.pause-menu-panel h2 { letter-spacing: 0.2em; color: var(--cyan); }
+.pause-menu-panel button { display: block; width: 100%; margin-top: 10px; }
+
+/* コマンドインジケータ(3D空間上のCSS2Dラベル代替、HUD上に投影して描く場合に使用) */
+.receiving-indicator {
+  position: absolute;
+  color: var(--amber);
+  font-size: 10px;
+  text-shadow: 0 0 6px rgba(255,179,71,0.9);
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+}

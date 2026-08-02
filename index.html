@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>STELLAR ARMADA</title>
+<link rel="stylesheet" href="css/style.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.161.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.161.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- タイトル画面 -->
+<!-- ============================================================ -->
+<div id="screen-title" class="screen">
+  <div class="title-bg-grid"></div>
+  <div class="title-content">
+    <h1 class="game-title">STELLAR ARMADA</h1>
+    <p class="game-subtitle">FLEET COMMAND TACTICAL SIMULATOR</p>
+
+    <div class="title-panel">
+      <div class="panel-heading">DIFFICULTY</div>
+      <div id="difficulty-select" class="difficulty-row">
+        <button class="diff-btn" data-diff="easy">EASY</button>
+        <button class="diff-btn selected" data-diff="normal">NORMAL</button>
+        <button class="diff-btn" data-diff="hard">HARD</button>
+      </div>
+
+      <div class="panel-heading">SCENARIO</div>
+      <div id="scenario-select" class="scenario-row"></div>
+    </div>
+
+    <button id="btn-start" class="btn-primary">START MISSION</button>
+    <button id="btn-howto" class="btn-secondary">操作方法</button>
+  </div>
+
+  <div id="howto-panel" class="overlay-panel hidden">
+    <h2>操作方法</h2>
+    <table class="howto-table">
+      <tr><td>マウス左ドラッグ</td><td>戦術カメラの旋回</td></tr>
+      <tr><td>マウス右ドラッグ</td><td>艦隊の向き(陣形の方位)を指定</td></tr>
+      <tr><td>ホイール</td><td>ズーム(俯瞰⇔近接)</td></tr>
+      <tr><td>矢印キー</td><td>注視点のパン</td></tr>
+      <tr><td>左クリック</td><td>艦の選択(自軍=操作対象 / 敵軍=目標指定)</td></tr>
+      <tr><td>右クリック(地点)</td><td>選択中の対象に移動命令</td></tr>
+      <tr><td>C</td><td>カメラモード切替</td></tr>
+      <tr><td>Space</td><td>戦術ポーズ</td></tr>
+      <tr><td>1 / 2 / 3</td><td>時間倍率 0.5x / 1x / 2x</td></tr>
+      <tr><td>Tab</td><td>命令対象の切替(全艦隊→主力群→護衛群→単艦)</td></tr>
+      <tr><td>Q W E R A S D F G H</td><td>命令発行(下部命令パネル参照)</td></tr>
+      <tr><td>Esc</td><td>ポーズメニュー</td></tr>
+    </table>
+    <button id="btn-howto-close" class="btn-secondary">閉じる</button>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ブリーフィング画面 -->
+<!-- ============================================================ -->
+<div id="screen-briefing" class="screen hidden">
+  <div class="briefing-panel">
+    <h2 id="briefing-title">MISSION BRIEFING</h2>
+    <p id="briefing-desc" class="briefing-desc"></p>
+    <div class="briefing-columns">
+      <div class="briefing-col">
+        <div class="panel-heading">自軍編成</div>
+        <ul id="briefing-friendly-list" class="briefing-list"></ul>
+      </div>
+      <div class="briefing-col">
+        <div class="panel-heading">敵軍編成(想定)</div>
+        <ul id="briefing-enemy-list" class="briefing-list"></ul>
+      </div>
+    </div>
+    <div class="panel-heading">勝利条件 / 敗北条件</div>
+    <p id="briefing-conditions" class="briefing-desc"></p>
+    <button id="btn-engage" class="btn-primary">ENGAGE</button>
+    <button id="btn-back-title" class="btn-secondary">戻る</button>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 戦闘画面 -->
+<!-- ============================================================ -->
+<div id="game-root" class="hidden">
+  <canvas id="app-canvas"></canvas>
+
+  <div id="hud">
+    <!-- 画面上部バー -->
+    <div id="top-bar" class="hud-panel">
+      <div class="fleet-gauge friendly">
+        <span class="gauge-label">FRIENDLY</span>
+        <div class="gauge-bar"><div id="friendly-power-fill" class="gauge-fill friendly-fill"></div></div>
+      </div>
+      <div class="top-center">
+        <span id="mission-timer">00:00</span>
+        <span id="time-scale-label">1x</span>
+        <span id="difficulty-label">NORMAL</span>
+      </div>
+      <div class="fleet-gauge enemy">
+        <span class="gauge-label">ENEMY</span>
+        <div class="gauge-bar"><div id="enemy-power-fill" class="gauge-fill enemy-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- 左上: CPゲージ -->
+    <div id="cp-panel" class="hud-panel">
+      <div class="panel-heading">COMMAND POINTS</div>
+      <div id="cp-segments" class="cp-segments"></div>
+      <div id="selection-scope" class="selection-scope">対象: 全艦隊</div>
+    </div>
+
+    <!-- 右上: レーダー -->
+    <div id="radar-panel" class="hud-panel">
+      <canvas id="radar-canvas" width="220" height="220"></canvas>
+    </div>
+
+    <!-- 左下: 命令パネル -->
+    <div id="order-panel" class="hud-panel"></div>
+
+    <!-- 右下: 陣形セレクタ -->
+    <div id="formation-panel" class="hud-panel">
+      <div class="panel-heading">FORMATION</div>
+      <div id="formation-grid"></div>
+      <div id="formation-status" class="formation-status"></div>
+      <div class="panel-heading">SPACING</div>
+      <div id="spacing-toggle" class="spacing-toggle">
+        <button data-spacing="tight">密集</button>
+        <button data-spacing="standard" class="selected">標準</button>
+        <button data-spacing="loose">疎開</button>
+      </div>
+    </div>
+
+    <!-- 中央下: 選択艦インフォ -->
+    <div id="selected-info" class="hud-panel hidden"></div>
+
+    <!-- 右側: 戦闘ログ -->
+    <div id="combat-log" class="hud-panel"></div>
+
+    <!-- ミュートボタン -->
+    <button id="btn-mute" class="btn-icon">音: ON</button>
+  </div>
+
+  <!-- 戦術ポーズオーバーレイ -->
+  <div id="pause-overlay" class="hidden">
+    <div class="scanlines"></div>
+    <div id="pause-label">TACTICAL PAUSE</div>
+  </div>
+
+  <!-- ポーズメニュー -->
+  <div id="pause-menu" class="hidden">
+    <div class="pause-menu-panel">
+      <h2>PAUSE MENU</h2>
+      <button id="btn-resume" class="btn-primary">戦闘に戻る</button>
+      <button id="btn-toggle-bloom" class="btn-secondary">Bloom: ON</button>
+      <button id="btn-quit-title" class="btn-secondary">タイトルに戻る</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- リザルト画面 -->
+<!-- ============================================================ -->
+<div id="screen-result" class="screen hidden">
+  <div class="result-panel">
+    <h2 id="result-headline">VICTORY</h2>
+    <div id="result-grade" class="result-grade">S</div>
+    <table class="result-table">
+      <tr><td>撃沈数</td><td id="result-kills"></td></tr>
+      <tr><td>被撃沈数</td><td id="result-losses"></td></tr>
+      <tr><td>生存艦</td><td id="result-survivors"></td></tr>
+      <tr><td>経過時間</td><td id="result-time"></td></tr>
+    </table>
+    <button id="btn-retry" class="btn-primary">リトライ</button>
+    <button id="btn-result-title" class="btn-secondary">タイトルへ</button>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
